@@ -796,6 +796,9 @@ python -m tests.w3c.audit --current conformance-results.json --output .w3c/audit
 
 The separate W3C workflow runs weekly, on relevant pull requests and release
 tags, or manually. It uploads reports and snapshot comparisons even on failure.
+CI accepts the 23 documented RDF/XML failures for the two pinned snapshots.
+The reports still count them as failures. New or changed failures, unsupported
+cases, missing executions and suite errors fail the check.
 A green local pytest run is not a conformance certificate.
 
 ## API stability and versions

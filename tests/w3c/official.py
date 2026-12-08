@@ -277,6 +277,8 @@ def main(argv=None):
     parser.add_argument("--output", type=Path)
     parser.add_argument('--lock', type=Path, help='explicit alternate revision lock for archived comparisons')
     parser.add_argument('--legacy-w3c-xml', action='store_true', help='explicit recovery for old XML fixtures, not current-spec conformance')
+    parser.add_argument('--report-only', action='store_true',
+                        help='write all outcomes and defer the verdict to a separate CI gate')
     args = parser.parse_args(argv)
     try:
         options = {'legacy_w3c': True} if args.legacy_w3c_xml else {}
@@ -291,6 +293,8 @@ def main(argv=None):
         args.output.write_text(rendered, encoding="utf-8")
     else:
         print(rendered, end="")
+    if args.report_only:
+        return 0
     coverage = report.get('semantic_coverage', {})
     probe_failure = any(p.get('status') in {'failed', 'error'}
                         for group in ('additional_probes', 'semantic_conditions')

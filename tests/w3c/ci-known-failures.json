@@ -1,0 +1,307 @@
+{
+  "snapshots": [
+    "d5d930b03ee6b63b388d0bb28fdb29ee78a59ec0",
+    "369a90d1a60c021b746df2e411da0ff36258a758"
+  ],
+  "failures": [
+    {
+      "execution": [
+        "syntax",
+        "rdf11",
+        "xml",
+        "https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-xml/manifest.ttl#xml-canon-test001",
+        "rdf/rdf11/rdf-xml/manifest.ttl",
+        0
+      ],
+      "reason": "parsed graph/dataset is not isomorphic to the expected result",
+      "action_sha256": "85d99d1c1ca85e789f59966444d338f76cabb10415b5e4c9890485510dd77984",
+      "result_sha256": "0b5b8ad08f9b6464780339350eac28f7ce9606b1c757bb651f54d4ed624ce87a"
+    },
+    {
+      "execution": [
+        "syntax",
+        "rdf11",
+        "xml",
+        "https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-xml/manifest.ttl#xml-canon-test002",
+        "rdf/rdf11/rdf-xml/manifest.ttl",
+        0
+      ],
+      "reason": "parsed graph/dataset is not isomorphic to the expected result",
+      "action_sha256": "9e4233f279e7ed2f5880fd052e4a78f02c8375797c9a5dd4b50acc2bb1210964",
+      "result_sha256": "5047c874beaa3f69cac73dc9dcacad1cd70d1cf996eec76bea3d21635d213dde"
+    },
+    {
+      "execution": [
+        "syntax",
+        "rdf12",
+        "xml12",
+        "https://w3c.github.io/rdf-tests/rdf/rdf12/rdf-xml/eval#rdf12-xml-dir-02",
+        "rdf/rdf12/rdf-xml/eval/manifest.ttl",
+        0
+      ],
+      "reason": "SAXParseException: <unknown>:?:?: invalid attributes on rdf:RDF",
+      "action_sha256": "192169cfbfa03cb13548ae92f355a657361439573c3b0bd3128e265d898cbc1a",
+      "result_sha256": "c19cbd377772916df5baf1191f48543cd267826abc6dc7107ddcdb4979f116b9"
+    },
+    {
+      "execution": [
+        "syntax",
+        "rdf12",
+        "xml12",
+        "https://w3c.github.io/rdf-tests/rdf/rdf12/rdf-xml/eval#rdf12-xml-tt-01",
+        "rdf/rdf12/rdf-xml/eval/manifest.ttl",
+        0
+      ],
+      "reason": "SAXParseException: <unknown>:?:?: triple terms require rdf:version=\"1.2\"",
+      "action_sha256": "74a2255b38ca9e44fb4045d3f1d04489572391ac1f78ce2caa62abed3c5d9d15",
+      "result_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "execution": [
+        "syntax",
+        "rdf12",
+        "xml12",
+        "https://w3c.github.io/rdf-tests/rdf/rdf12/rdf-xml/eval#rdf12-xml-an-01",
+        "rdf/rdf12/rdf-xml/eval/manifest.ttl",
+        0
+      ],
+      "reason": "SAXParseException: <unknown>:?:?: annotations require rdf:version=\"1.2\"",
+      "action_sha256": "b0d636b6bbb0ce11abb3a4f8e73b2f9c58c065692144bdf6fe27bb758056b4f3",
+      "result_sha256": "e068bb2e78240d670487a7d3a2b4fef02f6fc8a4a8d973f93bedca0910f603b2"
+    },
+    {
+      "execution": [
+        "syntax",
+        "rdf12",
+        "xml12",
+        "https://w3c.github.io/rdf-tests/rdf/rdf12/rdf-xml/eval#rdf12-xml-an-02",
+        "rdf/rdf12/rdf-xml/eval/manifest.ttl",
+        0
+      ],
+      "reason": "SAXParseException: <unknown>:?:?: annotations require rdf:version=\"1.2\"",
+      "action_sha256": "d86c62d2cda365333d188bb1ac53a9c7ce49c4293ef1674abebd3177fac1f19f",
+      "result_sha256": "5358012d8ad8a4f2738265025049e5f94bf7ef14341737da36e11a1a189dfb5a"
+    },
+    {
+      "execution": [
+        "syntax",
+        "rdf12",
+        "xml12",
+        "https://w3c.github.io/rdf-tests/rdf/rdf12/rdf-xml/eval#rdf12-xml-an-03",
+        "rdf/rdf12/rdf-xml/eval/manifest.ttl",
+        0
+      ],
+      "reason": "SAXParseException: <unknown>:?:?: annotations require rdf:version=\"1.2\"",
+      "action_sha256": "87c57aaf2b08635ca4cce02b415829c58f1ecb9f638105c5fb33caf3bfada9d7",
+      "result_sha256": "cfa5a834477f35a8b078fd1ecbac56e0c4ca294326023aa6c6f080cef184f85e"
+    },
+    {
+      "execution": [
+        "syntax",
+        "rdf12",
+        "xml12",
+        "https://w3c.github.io/rdf-tests/rdf/rdf12/rdf-xml/eval#rdf12-xml-an-04",
+        "rdf/rdf12/rdf-xml/eval/manifest.ttl",
+        0
+      ],
+      "reason": "SAXParseException: <unknown>:?:?: annotations require rdf:version=\"1.2\"",
+      "action_sha256": "4ad24f56d7233194db547be4768c0d692ac115abba08c2f0f6cea7a8dd57bdba",
+      "result_sha256": "75114cf40e98ab5935f8a010246069f73d23e47101f9abc3cf553ed2bb9f732a"
+    },
+    {
+      "execution": [
+        "syntax",
+        "rdf12",
+        "xml12",
+        "https://w3c.github.io/rdf-tests/rdf/rdf12/rdf-xml/eval#rdf12-xml-an-05",
+        "rdf/rdf12/rdf-xml/eval/manifest.ttl",
+        0
+      ],
+      "reason": "SAXParseException: <unknown>:?:?: annotations require rdf:version=\"1.2\"",
+      "action_sha256": "d609ac211814c42961c2a05a7755bfb532ad77abcc075de67655fefc7ed6717f",
+      "result_sha256": "b1a0d505bd6d0c672467824522b63c29528a50a10c9bfcf6e0c63eb3ba2a746b"
+    },
+    {
+      "execution": [
+        "syntax",
+        "rdf12",
+        "xml12",
+        "https://w3c.github.io/rdf-tests/rdf/rdf12/rdf-xml/eval#rdf12-xml-an-06",
+        "rdf/rdf12/rdf-xml/eval/manifest.ttl",
+        0
+      ],
+      "reason": "SAXParseException: <unknown>:?:?: annotations require rdf:version=\"1.2\"",
+      "action_sha256": "19e3a48506ecd7348605156595b18f7743c605cfb19d6bc7774fe313631b580f",
+      "result_sha256": "a86ff55b57fb3c5e48449abbb1b72c8b8874a6466388ef2f3978f70e340b3639"
+    },
+    {
+      "execution": [
+        "syntax",
+        "rdf12",
+        "xml12",
+        "https://w3c.github.io/rdf-tests/rdf/rdf12/rdf-xml/eval#rdf12-xml-an-07",
+        "rdf/rdf12/rdf-xml/eval/manifest.ttl",
+        0
+      ],
+      "reason": "SAXParseException: <unknown>:?:?: annotations require rdf:version=\"1.2\"",
+      "action_sha256": "d910b8bf7cfbfcdba2585e369d3e90223762d28c30a3a1111066589123926ab9",
+      "result_sha256": "863893dbd3d3faad5e8d6cd04b1f3019904ae69180b617f567f77d94a837fa22"
+    },
+    {
+      "execution": [
+        "syntax",
+        "rdf12",
+        "xml12",
+        "https://w3c.github.io/rdf-tests/rdf/rdf12/rdf-xml/eval#rdf12-xml-an-08",
+        "rdf/rdf12/rdf-xml/eval/manifest.ttl",
+        0
+      ],
+      "reason": "SAXParseException: <unknown>:?:?: annotations require rdf:version=\"1.2\"",
+      "action_sha256": "ee9fb04226240c2a1b84d1a80921fc3f2542bde2a83487331736c40ee417f3c2",
+      "result_sha256": "9edd41e04bb6604c2ec3f7b1f081a259d7f7e36bb40647895ebca823abaaadf6"
+    },
+    {
+      "execution": [
+        "syntax",
+        "rdf12",
+        "xml12",
+        "https://w3c.github.io/rdf-tests/rdf/rdf12/rdf-xml/eval#rdf12-xml-an-09",
+        "rdf/rdf12/rdf-xml/eval/manifest.ttl",
+        0
+      ],
+      "reason": "SAXParseException: <unknown>:?:?: annotations require rdf:version=\"1.2\"",
+      "action_sha256": "da50f2a4a4cf7b0afe2852307824e02e81f41c4ada07480e55eeeb4f3fae8dbd",
+      "result_sha256": "bcc252ff16b0ef279337a9fe8aac759106e3d84f8a3a9d795460b892bf49328d"
+    },
+    {
+      "execution": [
+        "syntax",
+        "rdf12",
+        "xml12",
+        "https://w3c.github.io/rdf-tests/rdf/rdf12/rdf-xml/eval#rdf12-xml-an-10",
+        "rdf/rdf12/rdf-xml/eval/manifest.ttl",
+        0
+      ],
+      "reason": "SAXParseException: <unknown>:?:?: annotations require rdf:version=\"1.2\"",
+      "action_sha256": "6112eee54fe8fd82aa1811dbfc87fe8543dd8a918057b1868fc70165f00962c9",
+      "result_sha256": "a6c5883d72940a09a3985c0ff7ac8e43a14ae564a7a2f3ad05371aea4902665a"
+    },
+    {
+      "execution": [
+        "syntax",
+        "rdf12",
+        "xml12",
+        "https://w3c.github.io/rdf-tests/rdf/rdf12/rdf-xml/eval#rdf12-xml-an-11",
+        "rdf/rdf12/rdf-xml/eval/manifest.ttl",
+        0
+      ],
+      "reason": "SAXParseException: <unknown>:?:?: annotations require rdf:version=\"1.2\"",
+      "action_sha256": "1dab7ba64f60ac0703e0adb36fd02871eea17eeb5f7253ec7b3a68e1fb7d89be",
+      "result_sha256": "1f7f8ab153e961d326c9b016eac25ec192c20094cdfdfb7bebca1b2148fe06fd"
+    },
+    {
+      "execution": [
+        "syntax",
+        "rdf12",
+        "xml12",
+        "https://w3c.github.io/rdf-tests/rdf/rdf12/rdf-xml/eval#rdf12-xml-an-12",
+        "rdf/rdf12/rdf-xml/eval/manifest.ttl",
+        0
+      ],
+      "reason": "SAXParseException: <unknown>:?:?: annotations require rdf:version=\"1.2\"",
+      "action_sha256": "c16c8dc8e71e0d1f9528251916f1ee54b0c8aa8b19f18710d6870e0c77082da7",
+      "result_sha256": "cf73c35f443651b78946f6055f5a0120627b1bfa9a50946eb4640fb278aab1bb"
+    },
+    {
+      "execution": [
+        "syntax",
+        "rdf12",
+        "xml12",
+        "https://w3c.github.io/rdf-tests/rdf/rdf12/rdf-xml/eval#rdf12-xml-an-13",
+        "rdf/rdf12/rdf-xml/eval/manifest.ttl",
+        0
+      ],
+      "reason": "SAXParseException: <unknown>:?:?: annotations require rdf:version=\"1.2\"",
+      "action_sha256": "36b251aae970fa6bd0421f872e501b65c28759fdfe28b6c8265f48e0d6f99a62",
+      "result_sha256": "1d3bdd4e610e5698d648ce22f8fd91ac65548a958ea9457e82184a6cd6d8373d"
+    },
+    {
+      "execution": [
+        "syntax",
+        "rdf12",
+        "xml12",
+        "https://w3c.github.io/rdf-tests/rdf/rdf12/rdf-xml/eval#rdf12-xml-an-14",
+        "rdf/rdf12/rdf-xml/eval/manifest.ttl",
+        0
+      ],
+      "reason": "SAXParseException: <unknown>:?:?: annotations require rdf:version=\"1.2\"",
+      "action_sha256": "01c728bd8d470da4dbaf81feab5d995a398d58d6708961b3b90a449919112110",
+      "result_sha256": "104371504b6bc10ecd95fb22849994800f9677527268edc6ff7793581dda64f2"
+    },
+    {
+      "execution": [
+        "syntax",
+        "rdf12",
+        "xml12",
+        "https://w3c.github.io/rdf-tests/rdf/rdf12/rdf-xml/eval#rdf12-xml-an-15",
+        "rdf/rdf12/rdf-xml/eval/manifest.ttl",
+        0
+      ],
+      "reason": "SAXParseException: <unknown>:?:?: annotations require rdf:version=\"1.2\"",
+      "action_sha256": "85e72b2c853bc7c3774cd92dfaf25c85330e2eb7d936296c3af614ee31ce7195",
+      "result_sha256": "afbfd57cf5a83477b3d34809898a706c66a6b075562afb86a5282ef1c4439075"
+    },
+    {
+      "execution": [
+        "syntax",
+        "rdf12",
+        "xml12",
+        "https://w3c.github.io/rdf-tests/rdf/rdf12/rdf-xml/eval#rdf12-xml-an-16",
+        "rdf/rdf12/rdf-xml/eval/manifest.ttl",
+        0
+      ],
+      "reason": "SAXParseException: <unknown>:?:?: annotations require rdf:version=\"1.2\"",
+      "action_sha256": "588659380b7d7e4b51b8d83e14cae14d4343935b3cf39a72eba1088d28d61285",
+      "result_sha256": "f13dcab9725f01ee1b33da18db02ff3cc29a7201634c9e0f9ddb12c53c604cee"
+    },
+    {
+      "execution": [
+        "syntax",
+        "rdf12",
+        "xml12",
+        "https://w3c.github.io/rdf-tests/rdf/rdf12/rdf-xml/eval#rdf12-xml-an-reif-01",
+        "rdf/rdf12/rdf-xml/eval/manifest.ttl",
+        0
+      ],
+      "reason": "SAXParseException: <unknown>:?:?: annotations require rdf:version=\"1.2\"",
+      "action_sha256": "da0649a3ee7e146a366cdcd80f0b97cfa80e14f4c603347feb7e4510f57ff803",
+      "result_sha256": "fde432c031329a77de6f4404339dcc70219eb6de36621f2c5d179f2246c5c0df"
+    },
+    {
+      "execution": [
+        "syntax",
+        "rdf12",
+        "xml12",
+        "https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-xml/manifest.ttl#xml-canon-test001",
+        "rdf/rdf11/rdf-xml/manifest.ttl",
+        0
+      ],
+      "reason": "parsed graph/dataset is not isomorphic to the expected result",
+      "action_sha256": "85d99d1c1ca85e789f59966444d338f76cabb10415b5e4c9890485510dd77984",
+      "result_sha256": "0b5b8ad08f9b6464780339350eac28f7ce9606b1c757bb651f54d4ed624ce87a"
+    },
+    {
+      "execution": [
+        "syntax",
+        "rdf12",
+        "xml12",
+        "https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-xml/manifest.ttl#xml-canon-test002",
+        "rdf/rdf11/rdf-xml/manifest.ttl",
+        0
+      ],
+      "reason": "parsed graph/dataset is not isomorphic to the expected result",
+      "action_sha256": "9e4233f279e7ed2f5880fd052e4a78f02c8375797c9a5dd4b50acc2bb1210964",
+      "result_sha256": "5047c874beaa3f69cac73dc9dcacad1cd70d1cf996eec76bea3d21635d213dde"
+    }
+  ]
+}

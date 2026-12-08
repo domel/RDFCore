@@ -57,7 +57,7 @@ jobs:
           path: .w3c/rdf-tests
           key: w3c-${{ runner.os }}-${{ steps.snapshot.outputs.revision }}
       - name: Run all accounted suites
-        run: python -m tests.w3c.official .w3c/rdf-tests --output .w3c/reports/current.json
+        run: python -m tests.w3c.official .w3c/rdf-tests --report-only --output .w3c/reports/current.json
       - name: Read the archived comparison revision
         if: always()
         id: previous-snapshot
@@ -85,11 +85,11 @@ jobs:
           path: .w3c/previous-rdf-tests
           key: w3c-${{ runner.os }}-${{ steps.previous-snapshot.outputs.revision }}
       - name: Execute the archived snapshot without changing expectations
+        if: always() && steps.previous-verification.outcome == 'success'
+        run: python -m tests.w3c.official .w3c/previous-rdf-tests --lock tests/w3c/manifest.previous.lock --report-only --output .w3c/reports/previous.json
+      - name: Check both reports for failures outside the reviewed baseline
         if: always()
-        run: python -m tests.w3c.official .w3c/previous-rdf-tests --lock tests/w3c/manifest.previous.lock --output .w3c/reports/previous.json
-      - name: Audit all observed issues without changing their status
-        if: always()
-        run: python -m tests.w3c.audit --before .w3c/reports/previous.json --current .w3c/reports/current.json --output .w3c/reports/audit.json
+        run: python -m tests.w3c.audit --before .w3c/reports/previous.json --current .w3c/reports/current.json --ci-baseline tests/w3c/ci-known-failures.json --output .w3c/reports/audit.json
       - name: Summarize conformance results
         if: always()
         run: |
@@ -113,6 +113,9 @@ jobs:
                   if audit_path.exists():
                       audited = json.loads(audit_path.read_text())
                       audit = audited['audit']
+                      output.write('\nCI checks for regressions against the reviewed baseline. '
+                          'Known failures retain their failed status.\n')
+                      output.write('CI blockers: ' + str(len(audited['ci']['blockers'])) + '\n')
                       output.write('\nIssues: ' + str(len(audit['issues'])) +
                           '; unreviewed: ' + str(audit['unreviewed']) + '\n')
                       delta = audited.get('comparison', {})

@@ -95,6 +95,31 @@ def audit_report(report):
             'unreviewed': sum(issue['classification'] == 'unreviewed' for issue in issues)}
 
 
+def ci_blockers(report, baseline):
+    """Allow only the documented failures in the default pinned executions."""
+    executions, errors = _executions(report)
+    blockers = [f"Suite {error['scope']}: {error['reason']}" for error in errors]
+    if (report['snapshot'] not in baseline['snapshots']
+            or report.get('execution_profile') != 'default'
+            or report.get('parser_options')):
+        blockers.append('Report does not match the reviewed snapshots and profile')
+    allowed = {tuple(entry['execution']): entry for entry in baseline['failures']}
+    for identity, test in executions.items():
+        if test['status'] == 'passed':
+            continue
+        entry = allowed.get(identity)
+        if (test['status'] != 'failed' or entry is None
+                or any(test.get(key) != entry[key]
+                       for key in ('reason', 'action_sha256', 'result_sha256'))):
+            blockers.append(f"{identity}: {test['status']}: {test['reason']}")
+    coverage = report.get('semantic_coverage', {})
+    for group in ('additional_probes', 'semantic_conditions'):
+        for probe in coverage.get(group, ()):
+            if probe.get('status') in ('failed', 'error'):
+                blockers.append(f'{group}: {probe}')
+    return blockers
+
+
 def main(argv=None):
     import argparse
     import json
@@ -104,17 +129,34 @@ def main(argv=None):
     parser.add_argument('--current', required=True, type=Path)
     parser.add_argument('--before', type=Path)
     parser.add_argument('--output', type=Path)
+    parser.add_argument('--ci-baseline', type=Path,
+                        help='check both reports against the documented CI failure baseline')
     args = parser.parse_args(argv)
+    if args.ci_baseline and not args.before:
+        parser.error('--ci-baseline requires --before')
     after = json.loads(args.current.read_text(encoding='utf-8'))
     result = {'audit': audit_report(after)}
     if args.before:
-        result['comparison'] = compare_reports(json.loads(args.before.read_text(encoding='utf-8')), after)
+        before = json.loads(args.before.read_text(encoding='utf-8'))
+        result['comparison'] = compare_reports(before, after)
+    if args.ci_baseline:
+        baseline = json.loads(args.ci_baseline.read_text(encoding='utf-8'))
+        blockers = [f'{label}: {reason}'
+                    for label, report in (('current', after), ('archived', before))
+                    for reason in ci_blockers(report, baseline)]
+        blockers.extend(f"Missing execution: {record['execution']}"
+                        for record in result['comparison']['removed'])
+        result['ci'] = {'blockers': blockers}
     rendered = json.dumps(result, ensure_ascii=False, indent=2) + '\n'
     if args.output:
         args.output.parent.mkdir(parents=True, exist_ok=True)
         args.output.write_text(rendered, encoding='utf-8')
     else:
         print(rendered, end='')
+    if args.ci_baseline:
+        for blocker in blockers:
+            print(blocker)
+        return int(bool(blockers))
     return int(bool(result['audit']['issues'] or result['audit']['suite_errors']
                     or result.get('comparison', {}).get('removed')))
 

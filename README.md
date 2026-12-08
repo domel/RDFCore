@@ -6,8 +6,14 @@ It requires Python 3.10+ and has no runtime dependencies.
 
 ## Installation
 
-Download a wheel from [GitHub Releases](https://github.com/domel/RDFCore/releases),
-or install from a local checkout:
+Download the wheel from the [RDFCore 1.0.3 release](https://github.com/domel/RDFCore/releases/tag/v1.0.3)
+and install it from your download directory:
+
+```bash
+python -m pip install rdfcore-1.0.3-py3-none-any.whl
+```
+
+To install from a local checkout:
 
 ```bash
 python -m pip install .
@@ -190,6 +196,9 @@ nor changes ordinary graph storage.
 
 ## RDF/XML
 
+Use `xml12` for RDF/XML 1.2. The existing `xmlrdf12` alias selects the same
+parser and serializer.
+
 ### Choosing a version
 
 | Use | Parser and serializer | Version announcement |
@@ -269,7 +278,9 @@ partially written output, and caller-owned streams remain open.
 
 ```python
 from io import StringIO
+from rdfcore import Graph
 
+graph = Graph().parse(data='<urn:s> <urn:example:p> "value" .', format="nt")
 target = StringIO()
 graph.serialize(destination=target, format="xml12")
 assert 'rdf:version="1.2"' in target.getvalue()
@@ -313,6 +324,8 @@ the writer also limits deeply nested triple terms.
 For archived input only, opt into `legacy_w3c=True`:
 
 ```python
+from rdfcore import Graph
+
 archived_xml = '''<rdf:RDF
   xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
   xmlns:e="urn:e:">
@@ -391,8 +404,9 @@ also reads the union, but is deprecated; prefer `Dataset`.
 Ordinary `Graph.add()` follows RDFLib's permissive Node checks. Use
 `graph.add(triple, validate=True)` to enforce RDF term types and positions;
 triple terms and directional literals always receive these checks.
-Its `quads()` returns `Graph` objects as contexts; `Dataset.quads()` returns
-graph identifiers. `default_graph_base` sets the base of its default context.
+`ConjunctiveGraph.quads()` returns context objects of type `Graph`.
+`Dataset.quads()` returns graph identifiers. For `ConjunctiveGraph`,
+`default_graph_base` sets the base of the default context.
 For `ConjunctiveGraph`, legacy N-Quads keeps context labels (except RDFLib's default sentinel), as in
 RDFLib; `nq12` writes the default context as an unnamed default graph.
 
@@ -408,7 +422,7 @@ named.add((URIRef("urn:s"), URIRef("urn:p"), Literal("named")))
 for subject, predicate, obj, graph_name in dataset.quads():
     print(subject, predicate, obj, graph_name)
 
-assert len(named) == 1                       # One named graph.
+assert len(named) == 1                       # One triple in the named graph.
 assert len(list(dataset.triples((None, None, None)))) == 1  # Default graph.
 dataset.default_union = True
 assert len(list(dataset.triples((None, None, None)))) == 2  # Union.
@@ -452,6 +466,11 @@ Streaming helpers detect gzip, bzip2 and xz from file extensions.
 Use an RDF 1.2 serializer for RDF 1.2 terms, or explicitly request conversion:
 
 ```python
+from rdfcore import Graph, Literal, URIRef
+
+graph = Graph().add(
+    (URIRef("urn:s"), URIRef("urn:p"), Literal("hello", lang="en", direction="ltr"))
+)
 graph.serialize(format="nt12", rdf_version="1.2")
 graph.serialize(format="nt", rdf_version="1.1", downgrade="interop")
 ```
@@ -499,6 +518,9 @@ Turtle and TriG parsers consume bounded readers, and their RDF 1.2 streaming
 serializers are available with `mode="stream"`:
 
 ```python
+from rdfcore import Graph
+
+graph = Graph().parse("input.ttl", format="turtle")
 graph.serialize("output.ttl", format="turtle12", mode="stream")
 ```
 
@@ -767,6 +789,10 @@ at the revision in [manifest.lock](tests/w3c/manifest.lock):
 python -m tests.w3c.official /path/to/rdf-tests --output conformance-results.json
 ```
 
+CI uses [manifest.previous.lock](tests/w3c/manifest.previous.lock) for the
+archived W3C comparison. [UPSTREAM.lock](UPSTREAM.lock) records the RDFLib
+revision and source blobs used as implementation references.
+
 The pinned snapshot is `d5d930b03ee6b63b388d0bb28fdb29ee78a59ec0`
 (12 October 2026). Current default-profile results, verified on Python 3.10
 and 3.14:
@@ -810,8 +836,8 @@ bases and exception inheritance. Compatibility tests remain the behavioral contr
 The CLI provides `convert`, `count` and `validate`; its options are recorded in
 `tests/unit/public_cli.json`.
 
-Versions follow `MAJOR.MINOR.PATCH`. During 0.x, minor releases may change the API;
-patch releases preserve it. From 1.0, incompatible changes require a major release.
+Versions follow `MAJOR.MINOR.PATCH`. The 1.x series preserves the documented
+public API. Incompatible changes require a major release.
 Deprecations will identify a replacement and removal version, with at least one
 minor release of notice. No removals are currently scheduled.
 
@@ -824,43 +850,7 @@ Typing is still partial: CI checks annotated code; the package does not ship `py
 For automatic format detection, pass a path or a named stream with `file=`.
 For a stream passed as `source=`, supply `format=` explicitly, as in RDFLib.
 
-## Release preparation
+## Release notes
 
-Version `1.0.3` preserves RDFLib’s first equal literal representation in
-predicate-only queries, including language spelling and `ill_typed`, for Memory
-and persistent SQLite stores. Existing databases retain available metadata;
-representations already lost by older releases cannot be recovered.
-
-Version `1.0.2` fixes format detection for `.nq` paths and named files,
-graph subclasses and union namespace bindings, SQLite removal patterns,
-native literal values and persisted literal diagnostics. The documented
-RDFLib and RDF 1.2 conformance limitations remain unchanged.
-
-Version `1.0.0` stabilizes the documented RDFCore API. It includes selected
-RDFLib-compatible APIs and partial RDF 1.2 support; see the comparison and W3C
-results above for limitations. It does not claim complete RDFLib parity or
-complete RDF 1.2 conformance.
-
-Run **Release candidate checks** manually on the intended revision. It runs
-core tests, wheel/sdist installation on all three platforms, and both pinned
-W3C snapshots. The `release-candidate-<revision>` artifact records the revision
-and job outcomes. Review those results against the documented release scope
-before approving a release. Known conformance failures remain visible.
-
-Candidate `6f312b4` passed [core and package CI](https://github.com/domel/RDFCore/actions/runs/42389113607)
-on Python 3.10/3.14, Linux, Windows and macOS. Its
-[release gate](https://github.com/domel/RDFCore/actions/runs/42389232350)
-failed with the 23 RDF/XML cases listed above. The project owner accepted these
-known results for this milestone; the recorded failures remain unchanged.
-This acceptance does not certify full RDF 1.2 conformance.
-
-For an approved release, update `pyproject.toml` and `rdfcore.__version__`
-together, record changes and remaining limitations, then build with
-`python -m build` and validate with `python -m twine check dist/*`. Inspect the
-installed artifacts before creating the matching `v<version>` tag. Publish the
-exact reviewed artifacts to PyPI with `python -m twine upload dist/*` only after
-release approval. The workflow does not publish packages automatically.
-
-If a published version is faulty, yank that version on PyPI and release a new
-patch version. Retain its tag and artifacts so installed versions remain
-traceable; never replace an existing release with different bytes.
+See [CHANGELOG.md](CHANGELOG.md) for changes by version and
+[RELEASING.md](RELEASING.md) for the maintainer's release checklist.

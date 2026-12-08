@@ -5,8 +5,10 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "rdfcore"
 version = "1.0.3"
-description = "A lightweight RDF 1.1/1.2 library with an RDFLib-compatible API"
+description = "Python library for RDF 1.1 and selected RDF 1.2 features, with RDFLib-compatible APIs, streaming, SQLite storage and external sorting"
 readme = "README.md"
+authors = [{name = "domel"}]
+keywords = ["rdf", "linked-data", "semantic-web", "turtle", "trig", "n-triples", "n-quads", "rdf-xml"]
 license = "MIT"
 license-files = ["LICENSE"]
 requires-python = ">=3.10"
@@ -27,6 +29,8 @@ test = ["pytest", "rdflib==7.6.0", "html5rdf==1.2.1", "hypothesis>=6.100,<7", "c
 html = ["html5rdf>=1.2.1,<2"]
 
 [project.urls]
+Documentation = "https://github.com/domel/RDFCore#readme"
+Changelog = "https://github.com/domel/RDFCore/blob/main/CHANGELOG.md"
 Repository = "https://github.com/domel/RDFCore"
 Issues = "https://github.com/domel/RDFCore/issues"
 

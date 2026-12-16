@@ -48,3 +48,22 @@ def test_remove_graph_none_preserves_default_and_named_triples():
             assert set(dataset.quads()) == before
         finally:
             dataset.close()
+
+
+def test_remove_graph_normalizes_text_identifiers():
+    for module, options in (
+        (rdflib, {}), (rdfcore, {}), (rdfcore, {"store": rdfcore.SQLiteStore()}),
+    ):
+        dataset = module.Dataset(**options)
+        try:
+            name = "urn:named"
+            triple = (module.URIRef("urn:s"), module.URIRef("urn:p"), module.Literal("value"))
+            dataset.add(triple)
+            dataset.add((*triple, module.URIRef(name)))
+            assert dataset.remove_graph(name) is dataset
+            assert list(dataset.quads()) == [(*triple, dataset.default_graph.identifier)]
+            assert set(str(graph.identifier) for graph in dataset.graphs()) == {
+                str(dataset.default_graph.identifier)
+            }
+        finally:
+            dataset.close()

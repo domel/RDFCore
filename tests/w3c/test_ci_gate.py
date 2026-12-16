@@ -2,7 +2,7 @@ from copy import deepcopy
 
 import pytest
 
-from tests.w3c.audit import ci_blockers
+from tests.w3c.audit import ci_blockers, execution_inventory_sha256
 
 
 def reports():
@@ -12,8 +12,13 @@ def reports():
              'tests': [test], 'total': 1,
              'counts': {'passed': 0, 'failed': 1, 'unsupported': 0, 'error': 0}}
     report = {'snapshot': 'pin', 'execution_profile': 'default', 'suites': [suite]}
-    baseline = {'snapshots': ['pin'], 'failures': [
-        {'execution': ['syntax', 'rdf11', 'xml', 'urn:xml', 'xml.ttl', 0],
+    identity = ('syntax', 'rdf11', 'xml', 'urn:xml', 'xml.ttl', 0)
+    passing = ('syntax', 'rdf11', 'xml', 'urn:pass', 'xml.ttl', 0)
+    suite['tests'].append({'id': 'urn:pass', 'manifest': 'xml.ttl', 'status': 'passed', 'reason': ''})
+    suite['counts']['passed'] = 1
+    suite['total'] = 2
+    baseline = {'snapshots': {'pin': execution_inventory_sha256([identity, passing])}, 'failures': [
+        {'execution': list(identity),
          'reason': test['reason'], 'action_sha256': 'fixture', 'result_sha256': None}]}
     return report, baseline
 
@@ -46,3 +51,16 @@ def test_ci_blocks_unexpected_results(change):
     else:
         report['snapshot'] = 'new pin'
     assert ci_blockers(report, baseline)
+
+
+@pytest.mark.parametrize('replace', [False, True])
+def test_ci_detects_missing_or_replaced_passing_execution(replace):
+    report, baseline = reports()
+    suite = report['suites'][0]
+    if replace:
+        suite['tests'][1]['id'] = 'urn:substitute'
+    else:
+        suite['tests'].pop()
+        suite['counts']['passed'] -= 1
+        suite['total'] -= 1
+    assert ci_blockers(report, baseline) == ['Execution inventory does not match the pinned snapshot']

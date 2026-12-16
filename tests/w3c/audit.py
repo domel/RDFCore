@@ -1,6 +1,8 @@
 """Compare accounted W3C executions without normalizing away failures."""
 
 from collections import Counter
+import hashlib
+import json
 
 STATUSES = ('passed', 'failed', 'unsupported', 'error')
 
@@ -95,14 +97,23 @@ def audit_report(report):
             'unreviewed': sum(issue['classification'] == 'unreviewed' for issue in issues)}
 
 
+def execution_inventory_sha256(executions):
+    """Fingerprint sorted suite, test, manifest and occurrence identities."""
+    identities = json.dumps(sorted(executions), ensure_ascii=True, separators=(',', ':'))
+    return hashlib.sha256(identities.encode('ascii')).hexdigest()
+
+
 def ci_blockers(report, baseline):
     """Allow only the documented failures in the default pinned executions."""
     executions, errors = _executions(report)
     blockers = [f"Suite {error['scope']}: {error['reason']}" for error in errors]
-    if (report['snapshot'] not in baseline['snapshots']
+    expected_inventory = baseline['snapshots'].get(report['snapshot'])
+    if (expected_inventory is None
             or report.get('execution_profile') != 'default'
             or report.get('parser_options')):
         blockers.append('Report does not match the reviewed snapshots and profile')
+    elif execution_inventory_sha256(executions) != expected_inventory:
+        blockers.append('Execution inventory does not match the pinned snapshot')
     allowed = {tuple(entry['execution']): entry for entry in baseline['failures']}
     for identity, test in executions.items():
         if test['status'] == 'passed':
@@ -122,7 +133,6 @@ def ci_blockers(report, baseline):
 
 def main(argv=None):
     import argparse
-    import json
     from pathlib import Path
 
     parser = argparse.ArgumentParser(description=__doc__)

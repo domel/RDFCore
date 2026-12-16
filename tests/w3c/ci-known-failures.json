@@ -1,8 +1,8 @@
 {
-  "snapshots": [
-    "d5d930b03ee6b63b388d0bb28fdb29ee78a59ec0",
-    "369a90d1a60c021b746df2e411da0ff36258a758"
-  ],
+  "snapshots": {
+    "d5d930b03ee6b63b388d0bb28fdb29ee78a59ec0": "5d525468c5e281b023536f90991a3337c4b605173583b8164649326dfae0cc76",
+    "369a90d1a60c021b746df2e411da0ff36258a758": "a1a2be09410d175cbe9af628dbac6fe23ef819a9f08708f72184c532189c9a51"
+  },
   "failures": [
     {
       "execution": [

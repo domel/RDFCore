@@ -129,7 +129,8 @@ class Memory(Store):
     def __init__(self, configuration=None):
         self._conjunctive_views = {}
         self._conjunctive_contexts = {}
-        self._triples: set[tuple] = set()
+        # Keep the first union representation as well as the RDF identity key.
+        self._triples: dict[tuple, tuple] = {}
         self._contexts: dict[object, set[tuple]] = defaultdict(set)
         self._known_contexts = {}
         self._sp = defaultdict(set)
@@ -145,7 +146,7 @@ class Memory(Store):
         if triple in self._triples:
             self._contexts[context].add(triple)
             return triple
-        self._triples.add(triple)
+        self._triples[triple] = triple
         self._contexts[context].add(triple)
         self._sp[(subject, predicate)].add(obj)
         self._po[(predicate, obj)].add(subject)
@@ -177,7 +178,7 @@ class Memory(Store):
             for values in self._contexts.values():
                 values.discard(triple)
         if triple in self._triples:
-            self._triples.remove(triple)
+            del self._triples[triple]
             self._sp[(subject, predicate)].discard(obj)
             self._po[(predicate, obj)].discard(subject)
             self._os[(obj, subject)].discard(predicate)
@@ -195,6 +196,13 @@ class Memory(Store):
             candidates = ((item, predicate, obj) for item in self._po.get((predicate, obj), ()) if (item, predicate, obj) in available)
         elif subject is not None and obj is not None:
             candidates = ((subject, item, obj) for item in self._os.get((obj, subject), ()) if (subject, item, obj) in available)
+        elif subject is not None:
+            # RDFLib's subject index uses the union's first object spelling,
+            # even when the selected context stored an equivalent spelling.
+            matching = (self._triples[triple] for triple in available if triple[0] == subject)
+            candidates = ((subject, p, o) for _, p, o in matching)
+        elif obj is not None:
+            candidates = ((s, p, obj) for s, p, o in available if o == obj)
         else:
             candidates = available
         # Snapshot only the selected candidates so removal during iteration

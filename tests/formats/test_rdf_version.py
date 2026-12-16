@@ -31,3 +31,17 @@ def test_serializers_reject_rdf12_terms_instead_of_losing_them():
     assert "https://www.w3.org/ns/i18n#en_ltr" in encoded
     with pytest.raises(ValueError, match="downgrade"):
         Graph().serialize(format="nt", downgrade="unsafe")
+
+
+@pytest.mark.parametrize("format", ["nt", "nquads", "turtle", "trig", "xml"])
+def test_interop_auto_uses_rdf11_for_legacy_output(format):
+    from rdfcore import Dataset
+
+    subject, predicate = URIRef("urn:s"), URIRef("urn:p")
+    value = Literal("hello", lang="en", direction="ltr")
+    graph = Dataset().add((subject, predicate, value))
+    text = graph.serialize(format=format, downgrade="interop")
+    restored = Dataset().parse(data=text, format=format)
+    assert {(s, p, obj) for s, p, obj, _ in restored.quads()} == {
+        (subject, predicate, encode_direction_i18n(value))
+    }

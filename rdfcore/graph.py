@@ -509,13 +509,15 @@ class Graph(Node):
         required_source = _DatasetProjection(self, policy) if projection and policy is not None else self
         required_version = required_rdf_version(required_source)
         serializable_graph = required_source
+        rdf12_serializer = format in ("nt12", "nq12", "turtle12", "trig12", "xml12", "xmlrdf12")
         if required_version != "1.1":
-            rdf12_serializer = format in ("nt12", "nq12", "turtle12", "trig12", "xml12", "xmlrdf12")
+            if downgrade == "interop" and requested_version == "auto" and builtin and not rdf12_serializer:
+                requested_version = "1.1"
             if downgrade == "interop" and requested_version in ("1.1", "1.2-basic"):
                 from .interop import interop_downgrade
                 serializable_graph = interop_downgrade(required_source, requested_version)
                 required_version = required_rdf_version(serializable_graph)
-            if builtin and not rdf12_serializer and downgrade != 'interop':
+            if builtin and not rdf12_serializer and required_version != "1.1":
                 raise ValueError("RDF 1.2 data requires an RDF 1.2 serializer or downgrade='interop'")
             if requested_version == "1.1" and required_version != "1.1":
                 raise ValueError(

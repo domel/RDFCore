@@ -1,5 +1,18 @@
 # RDFCore changelog
 
+## [1.0.4](https://github.com/domel/RDFCore/releases/tag/v1.0.4)
+
+- Preserve dataset contents when `remove_graph(None)` is called.
+- Roll back SQLite removals when triples or lexical metadata cannot be deleted.
+- Accept text graph identifiers in `Dataset.remove_graph()`.
+- Complete partial writes and raise an error when a sink stops accepting data.
+- Use RDF 1.1 as the interoperability downgrade target for legacy serializers
+  when `rdf_version` is automatic.
+- Validate the hexadecimal digits in RDF 1.2 Unicode escapes. Legacy parsers
+  preserve malformed literal sequences covered by RDFLib compatibility tests.
+- Match RDF/XML 1.2 declarations to text stream encoding and reject conflicts
+  before writing.
+
 ## [1.0.3](https://github.com/domel/RDFCore/releases/tag/v1.0.3)
 
 - Memory and SQLite preserve the first equal literal in queries that bind only

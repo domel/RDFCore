@@ -6,11 +6,11 @@ It requires Python 3.10+ and has no runtime dependencies.
 
 ## Installation
 
-Download the wheel from the [RDFCore 1.0.3 release](https://github.com/domel/RDFCore/releases/tag/v1.0.3)
+Download the wheel from the [RDFCore 1.0.4 release](https://github.com/domel/RDFCore/releases/tag/v1.0.4)
 and install it from your download directory:
 
 ```bash
-python -m pip install rdfcore-1.0.3-py3-none-any.whl
+python -m pip install rdfcore-1.0.4-py3-none-any.whl
 ```
 
 To install from a local checkout:

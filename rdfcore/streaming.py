@@ -271,6 +271,9 @@ def _turtle_term(term, base=None, safe=True, canonical=False):
     if isinstance(term, BNode):
         return term.n3()
     if isinstance(term, Literal):
+        if '\n' in term and term.endswith('\\"'):
+            from .plugins.serializers.turtle12 import _literal
+            return _literal(term, canonical=canonical)
         if canonical and term.language is not None:
             from .plugins.serializers.nt12 import _term as canonical_term
             return canonical_term(term, canonical=True)

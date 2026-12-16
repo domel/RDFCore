@@ -42,3 +42,13 @@ second""" ; ex:single 'it\\'s' .
         Graph().parse(
             data="@prefix ex: <http://example.org/> ex:s ex:p ex:o .", format="turtle"
         )
+
+
+@pytest.mark.parametrize("format", ["turtle12", "trig12"])
+@pytest.mark.parametrize("mode", ["pretty", "stream"])
+def test_rdf12_multiline_literal_with_trailing_backslash_quote_roundtrips(format, mode):
+    triple = (URIRef("urn:s"), URIRef("urn:p"), Literal('first\n\\"'))
+    original = Dataset().add(triple)
+    document = original.serialize(format=format, mode=mode)
+    restored = Dataset().parse(data=document, format=format)
+    assert list(restored.quads()) == [(*triple, restored.default_graph.identifier)]

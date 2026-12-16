@@ -12,6 +12,7 @@
   preserve malformed literal sequences covered by RDFLib compatibility tests.
 - Match RDF/XML 1.2 declarations to text stream encoding and reject conflicts
   before writing.
+- Preserve multiline literals ending in a backslash and a quote in Turtle and TriG 1.2 output.
 
 ## [1.0.3](https://github.com/domel/RDFCore/releases/tag/v1.0.3)
 

@@ -70,13 +70,22 @@ def _term(term, manager, canonical=False, base=None, safe=True):
     if isinstance(term, TripleTerm):
         return "<<( " + " ".join(_term(item, manager, canonical, base, safe) for item in term) + " )>>"
     if isinstance(term, Literal):
-        text = term.n3(manager)
-        if term.language is not None and canonical:
-            text = '"' + _escape_literal(str(term)) + '"@' + term.language.lower()
-            if term.direction is not None:
-                text += "--" + term.direction
-        return text
+        return _literal(term, manager=manager, canonical=canonical)
     raise TypeError(f"unsupported RDF term: {term!r}")
+
+
+def _literal(term, *, manager=None, canonical=False):
+    # Short strings escape line breaks and avoid an ambiguous long-string
+    # delimiter after a trailing backslash followed by a quote.
+    if '\n' in term and term.endswith('\\"'):
+        from .nt12 import _term as line_term
+        return line_term(term, canonical=canonical)
+    if canonical and term.language is not None:
+        text = '"' + _escape_literal(str(term)) + '"@' + term.language.lower()
+        if term.direction is not None:
+            text += "--" + term.direction
+        return text
+    return term.n3(manager)
 
 
 def _escape_literal(value):

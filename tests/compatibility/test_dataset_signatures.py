@@ -30,3 +30,21 @@ def test_dataset_mutation_keyword_arguments():
         assert dataset.remove(triple_or_quad=triple) is dataset
         assert len(dataset) == 0
         assert dataset.remove_graph(g=key) is dataset
+
+
+def test_remove_graph_none_preserves_default_and_named_triples():
+    for module, options in (
+        (rdflib, {}), (rdfcore, {}), (rdfcore, {"store": rdfcore.SQLiteStore()}),
+    ):
+        dataset = module.Dataset(**options)
+        try:
+            triple = (module.URIRef("urn:s"), module.URIRef("urn:p"), module.Literal("value"))
+            named = module.URIRef("urn:g")
+            dataset.add(triple)
+            dataset.add((*triple, named))
+            before = set(dataset.quads())
+            assert len(before) == 2
+            assert dataset.remove_graph(None) is dataset
+            assert set(dataset.quads()) == before
+        finally:
+            dataset.close()

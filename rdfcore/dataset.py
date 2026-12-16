@@ -326,6 +326,8 @@ class Dataset(ConjunctiveGraph):
         return self
 
     def remove_graph(self, g):
+        if g is None:
+            g = self.get_context(g)
         identifier = getattr(g, "identifier", g)
         if identifier == self.default_graph.identifier:
             self.default_graph.remove((None, None, None))

@@ -1,5 +1,13 @@
 # RDFCore changelog
 
+## [1.0.5](https://github.com/domel/RDFCore/releases/tag/v1.0.5)
+
+- Accept blank node labels starting with an underscore and CR record separators
+  in RDF 1.1 N-Triples and N-Quads, including streamed input.
+- Preserve RDFLib's literal representation in Memory pattern queries across
+  graph contexts, including language tag spelling and `ill_typed`.
+- Check the complete W3C execution inventory for each pinned snapshot.
+
 ## [1.0.4](https://github.com/domel/RDFCore/releases/tag/v1.0.4)
 
 - Preserve dataset contents when `remove_graph(None)` is called.

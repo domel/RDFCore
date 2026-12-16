@@ -5,7 +5,7 @@ from __future__ import annotations
 from ...exceptions import ParserError
 from ...parser import Parser
 from ...term import BNode, URIRef
-from .ntriples import _spaces, _term, _required_spaces, _PreservedBNodes, _rdf12_line, _rdf12_lines
+from .ntriples import _spaces, _term, _required_spaces, _PreservedBNodes, _rdf12_line, _record_lines
 
 
 class NQuadsParser(Parser):
@@ -18,11 +18,8 @@ class NQuadsParser(Parser):
             raise ParserError("N-Quads source has no readable stream")
         self._strict = kwargs.get('strict', False)
         bnode_map = _PreservedBNodes() if kwargs.get('preserve_bnode_ids', False) else {}
-        lines = _rdf12_lines(stream) if self.allow_rdf12 else stream
-        for line_number, raw_line in enumerate(lines, 1):
+        for line_number, raw_line in enumerate(_record_lines(stream), 1):
             try:
-                if isinstance(raw_line, bytes):
-                    raw_line = raw_line.decode("utf-8")
                 self._parse_line(raw_line, sink, line_number, bnode_map)
             except ParserError:
                 raise

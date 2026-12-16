@@ -11,7 +11,7 @@ from ...term import BNode, Literal, TripleTerm, URIRef
 
 
 _IRI = re.compile(r"<((?:[^<>]|\\.)*)>")
-_BNODE = re.compile(r"_:([A-Za-z0-9](?:[A-Za-z0-9._-]*[A-Za-z0-9_-])?)")
+_BNODE = re.compile(r"_:([A-Za-z0-9_](?:[A-Za-z0-9._-]*[A-Za-z0-9_-])?)")
 _PN_BASE = ('A-Za-z\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u02ff\u0370-\u037d'
             '\u037f-\u1fff\u200c-\u200d\u2070-\u218f\u2c00-\u2fef'
             '\u3001-\ud7ff\uf900-\ufdcf\ufdf0-\ufffd\U00010000-\U000effff')
@@ -37,11 +37,8 @@ class NTParser(Parser):
             raise ParserError("N-Triples source has no readable stream")
         self._strict = kwargs.get('strict', False)
         bnode_map = _PreservedBNodes() if kwargs.get('preserve_bnode_ids', False) else {}
-        lines = _rdf12_lines(stream) if self.rdf_version == '1.2' else stream
-        for line_number, raw_line in enumerate(lines, 1):
+        for line_number, raw_line in enumerate(_record_lines(stream), 1):
             try:
-                if isinstance(raw_line, bytes):
-                    raw_line = raw_line.decode("utf-8")
                 self._parse_line(raw_line, sink, line_number, bnode_map)
             except ParserError:
                 raise
@@ -150,7 +147,7 @@ def _spaces(text, position):
     return position
 
 
-def _rdf12_lines(stream):
+def _record_lines(stream):
     """Incremental UTF-8 records; CR, LF and CRLF are EOL, never whitespace."""
     from ...tokenizer import ChunkReader
     pieces, trailing_cr = [], False

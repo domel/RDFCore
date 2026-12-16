@@ -183,3 +183,32 @@ def test_bulk_uses_lazy_executemany():
         assert spy.bulk_calls == 1
     finally:
         store.close()
+
+
+def test_remove_rolls_back_if_lexical_metadata_cannot_be_deleted(tmp_path):
+    import sqlite3
+    from rdfcore import Graph
+
+    path = tmp_path / "removal.sqlite"
+    context = URIRef("urn:g")
+    statement = (URIRef("urn:s"), URIRef("urn:p"), Literal("value", lang="EN"))
+    store = SQLiteStore(path)
+    try:
+        graph = Graph(store=store, identifier=context)
+        graph.add(statement)
+        store._connection.execute(
+            "CREATE TRIGGER reject_metadata_delete BEFORE DELETE ON lexical_forms "
+            "BEGIN SELECT RAISE(ABORT, 'metadata deletion failed'); END"
+        )
+        with pytest.raises(sqlite3.IntegrityError, match="metadata deletion failed"):
+            graph.remove((None, None, None))
+        assert list(graph) == [statement]
+    finally:
+        store.close()
+
+    store = SQLiteStore(path)
+    try:
+        graph = Graph(store=store, identifier=context)
+        assert [obj.language for _, _, obj in graph] == ["EN"]
+    finally:
+        store.close()

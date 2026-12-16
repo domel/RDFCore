@@ -537,26 +537,26 @@ class SQLiteStore(Store):
             if value is not None:
                 clauses.append(f"{column} = ?")
                 values.append(self._encode(value))
-        if context is not None:
-            # A None-context row represents the union-only copy, not another
-            # asserted graph. Remove it when the selected graph was the last
-            # asserted occurrence. Keep unrelated union-only rows unchanged.
-            selected = self._encode(context)
-            none = self._encode(None)
-            match = ' AND '.join(clauses) or '1'
-            same_selected = 'selected.s=triples.s AND selected.p=triples.p AND selected.o=triples.o'
-            same_other = 'other.s=triples.s AND other.p=triples.p AND other.o=triples.o'
-            self._connection.execute(
-                f'DELETE FROM triples WHERE context=? AND ({match}) '
-                f'AND EXISTS (SELECT 1 FROM triples AS selected WHERE {same_selected} AND selected.context=?) '
-                f'AND NOT EXISTS (SELECT 1 FROM triples AS other WHERE {same_other} AND other.context NOT IN (?,?))',
-                [none, *values, selected, none, selected])
-            clauses.append("context = ?")
-            values.append(self._encode(context))
-        where = " AND ".join(clauses) or "1"
-        self._connection.execute(f"DELETE FROM triples WHERE {where}", values)
-        self._prune_lexical_forms(pattern, context)
-        self._commit_if_needed()
+        with self.transaction():
+            if context is not None:
+                # A None-context row represents the union-only copy, not another
+                # asserted graph. Remove it when the selected graph was the last
+                # asserted occurrence. Keep unrelated union-only rows unchanged.
+                selected = self._encode(context)
+                none = self._encode(None)
+                match = ' AND '.join(clauses) or '1'
+                same_selected = 'selected.s=triples.s AND selected.p=triples.p AND selected.o=triples.o'
+                same_other = 'other.s=triples.s AND other.p=triples.p AND other.o=triples.o'
+                self._connection.execute(
+                    f'DELETE FROM triples WHERE context=? AND ({match}) '
+                    f'AND EXISTS (SELECT 1 FROM triples AS selected WHERE {same_selected} AND selected.context=?) '
+                    f'AND NOT EXISTS (SELECT 1 FROM triples AS other WHERE {same_other} AND other.context NOT IN (?,?))',
+                    [none, *values, selected, none, selected])
+                clauses.append("context = ?")
+                values.append(self._encode(context))
+            where = " AND ".join(clauses) or "1"
+            self._connection.execute(f"DELETE FROM triples WHERE {where}", values)
+            self._prune_lexical_forms(pattern, context)
         if pattern == (None, None, None):
             _check_removed_context(original_context)
 

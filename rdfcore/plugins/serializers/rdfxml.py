@@ -4,6 +4,7 @@
 explicitly as rdf:reifies properties; no assertion is inferred from them.
 Output ordering and namespace prefixes are not RDF canonicalization.
 """
+import codecs
 from io import TextIOBase
 from xml.sax.saxutils import escape, quoteattr
 
@@ -38,6 +39,12 @@ class XMLSerializer(Serializer):
         text_output = kwargs.get('text_output') if self.rdf_version == '1.2' else None
         if text_output is not None and type(text_output) is not bool:
             raise ValueError('text_output must be a boolean or None')
+        if self.rdf_version == '1.2' and text_output is None:
+            text_output = isinstance(stream, TextIOBase)
+        transport_encoding = getattr(stream, 'encoding', None) if text_output else None
+        if transport_encoding and encoding is not None:
+            if codecs.lookup(transport_encoding).name != codecs.lookup(encoding).name:
+                raise ValueError('text stream encoding does not match the XML declaration')
         if base is not None:
             self.base = base
         elif self.store.base is not None:
@@ -61,7 +68,7 @@ class XMLSerializer(Serializer):
             declarations += ' xml:base='+quoteattr(_xml(base))
         # RDFLib 7.6.0's XML11 writer ignores the encoding argument and
         # uses its encoding attribute. XML12 retains explicit codec support.
-        codec = self.encoding if self.rdf_version == '1.1' else encoding or self.encoding
+        codec = self.encoding if self.rdf_version == '1.1' else encoding or transport_encoding or self.encoding
         value = '<?xml version="1.0" encoding='+quoteattr(codec)+'?>\n<rdf:RDF'+declarations+'>\n'+body+'</rdf:RDF>\n'
         errors = 'replace' if self.rdf_version == '1.1' else 'strict'
         if stream is None:
@@ -72,8 +79,6 @@ class XMLSerializer(Serializer):
         # Never probe a sink by attempting a write: TypeError may be raised
         # after it has already accepted bytes. Select the protocol up front.
         payload = value.encode(codec)
-        if text_output is None:
-            text_output = isinstance(stream, TextIOBase)
         _write_all(stream, value if text_output else payload)
         # RDFLib's XMLSerializer.serialize returns None for supplied streams.
         return None

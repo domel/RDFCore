@@ -49,3 +49,25 @@ def test_rdf12_nested_terms_annotations_direction():
     assert result.value(URIRef(EX + "s"), URIRef(EX + "q")) == term
     with pytest.raises(ValueError):
         XMLSerializer(graph).serialize()
+
+
+def test_xml12_text_wrapper_declares_transport_encoding():
+    from io import BytesIO, TextIOWrapper
+
+    graph = Graph().parse(data='<urn:s> <urn:example:p> "żółć" .', format="nt")
+    output = BytesIO()
+    with TextIOWrapper(output, encoding="utf-16") as stream:
+        graph.serialize(destination=stream, format="xml12")
+        stream.flush()
+        assert graph.isomorphic(Graph().parse(data=output.getvalue(), format="xml12"))
+
+
+def test_xml12_rejects_mismatched_text_wrapper_before_writing():
+    from io import BytesIO, TextIOWrapper
+
+    output = BytesIO()
+    with TextIOWrapper(output, encoding="utf-16") as stream:
+        with pytest.raises(ValueError, match="text stream encoding"):
+            Graph().serialize(destination=stream, format="xml12", encoding="utf-8")
+        stream.flush()
+        assert output.getvalue() == b""

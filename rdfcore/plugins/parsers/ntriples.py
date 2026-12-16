@@ -17,6 +17,7 @@ _PN_BASE = ('A-Za-z\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u02ff\u0370-\u037d'
             '\u3001-\ud7ff\uf900-\ufdcf\ufdf0-\ufffd\U00010000-\U000effff')
 _PN_CHARS = _PN_BASE + '_0-9\u00b7\u0300-\u036f\u203f-\u2040-'
 _BNODE12 = re.compile(r'_:(['+_PN_BASE+r'_0-9](?:['+_PN_CHARS+r'.]*['+_PN_CHARS+r'])?)')
+_HEX = re.compile(r"[0-9A-Fa-f]+")
 _LANG = re.compile(r"@[A-Za-z]+(?:-[A-Za-z0-9]+)*(?:--(?:ltr|rtl))?")
 
 
@@ -240,7 +241,8 @@ def _term(text, position, line_number, role, bnode_map, allow_rdf12=False):
         label = match.group(1)
         return bnode_map.setdefault(label, BNode()), match.end()
     if text[position] == '"':
-        lexical, end = _literal(text, position, line_number)
+        lexical, end = _literal(text, position, line_number,
+                                preserve_invalid_unicode=not allow_rdf12)
         if allow_rdf12:
             end = _spaces(text, end)
         lang = None
@@ -273,7 +275,7 @@ def _term(text, position, line_number, role, bnode_map, allow_rdf12=False):
     raise ParserError(f"line {line_number}: invalid {role}")
 
 
-def _literal(text, position, line_number):
+def _literal(text, position, line_number, *, preserve_invalid_unicode=False):
     index = position + 1
     output = []
     while index < len(text):
@@ -284,7 +286,8 @@ def _literal(text, position, line_number):
             if index + 1 >= len(text):
                 break
             size = 6 if text[index + 1] == "u" else 10 if text[index + 1] == "U" else 2
-            output.append(_unescape(text[index:index + size], line_number))
+            output.append(_unescape(text[index:index + size], line_number,
+                                    preserve_invalid_unicode=preserve_invalid_unicode))
             index += size
         else:
             if char in "\r\n":
@@ -294,7 +297,7 @@ def _literal(text, position, line_number):
     raise ParserError(f"line {line_number}: unterminated literal")
 
 
-def _unescape(value, line_number):
+def _unescape(value, line_number, *, preserve_invalid_unicode=False):
     result = []
     index = 0
     while index < len(value):
@@ -314,6 +317,13 @@ def _unescape(value, line_number):
             digits = value[index + 2:index + 2 + size]
             if len(digits) != size:
                 raise ParserError(f"line {line_number}: incomplete Unicode escape")
+            if _HEX.fullmatch(digits) is None:
+                if not preserve_invalid_unicode:
+                    raise ParserError(f"line {line_number}: invalid Unicode escape")
+                # Legacy RDFLib leaves malformed Unicode sequences in literals.
+                result.append(value[index:index + 2])
+                index += 2
+                continue
             try:
                 character = chr(int(digits, 16))
                 if 0xD800 <= ord(character) <= 0xDFFF:

@@ -174,7 +174,8 @@ class TurtleParser(Parser):
                 raise self._error("invalid blank node label")
             return self.bnodes.setdefault(token[2:], BNode())
         if token.startswith(('"', "'")):
-            lexical = _decode_string(token, self._line())
+            lexical = _decode_string(token, self._line(),
+                                     preserve_invalid_unicode=not self.allow_rdf12 and not self._strict)
             lang = None
             datatype = None
             if self._peek() and self._peek().startswith("@"):
@@ -461,7 +462,7 @@ def _read_text_chunks(stream, chunk_size=64 * 1024):
     return "".join(chunks)
 
 
-def _decode_string(token, line):
+def _decode_string(token, line, *, preserve_invalid_unicode=False):
     if len(token) < 2:
         raise BadSyntax(f"line {line}: unterminated string")
     quote = token[0]
@@ -477,7 +478,7 @@ def _decode_string(token, line):
         content = token[1:-1]
     if quote == "'":
         content = content.replace("\\'", "'")
-    return _unescape(content, line)
+    return _unescape(content, line, preserve_invalid_unicode=preserve_invalid_unicode)
 
 
 def _scan_string(data, start):

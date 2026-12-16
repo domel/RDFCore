@@ -10,6 +10,7 @@ from pathlib import Path
 from .io import _check_buffer_size, open_input, open_output
 from .streaming import NQStreamingWriter, NTStreamingWriter, parse_stream
 from .rdf_version import required_rdf_version, version_allows
+from .serializer import _write_all
 
 
 class _RDF12Writer:
@@ -21,10 +22,7 @@ class _RDF12Writer:
             self._write(f'VERSION "{rdf_version}"\n')
 
     def _write(self, text):
-        try:
-            self.stream.write(text)
-        except TypeError:
-            self.stream.write(text.encode('utf-8'))
+        _write_all(self.stream, text, fallback=lambda: text.encode('utf-8'))
 
     def add(self, statement):
         from .plugins.serializers.nt12 import _term

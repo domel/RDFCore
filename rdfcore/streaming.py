@@ -11,6 +11,7 @@ from typing import Protocol, runtime_checkable
 
 from .dataset import DATASET_DEFAULT_GRAPH_ID
 from .plugins.serializers.nt import _term
+from .serializer import _write_all
 from .term import BNode, Literal, TripleTerm, URIRef
 
 _NO_GRAPH = object()
@@ -167,10 +168,7 @@ class NTStreamingWriter:
             raise ValueError("NTStreamingWriter accepts triples only")
         subject, predicate, obj = triple
         line = f"{_term(subject, canonical=self.canonical)} {_term(predicate, canonical=self.canonical)} {_term(obj, canonical=self.canonical)} .\n"
-        try:
-            self.stream.write(line)
-        except TypeError:
-            self.stream.write(line.encode(self.encoding))
+        _write_all(self.stream, line, fallback=lambda: line.encode(self.encoding))
 
     def close(self):
         return None
@@ -202,10 +200,7 @@ class NQStreamingWriter:
         if graph is not None and graph != self.default_graph_id:
             parts.append(_term(graph, canonical=self.canonical))
         line = " ".join(parts) + " .\n"
-        try:
-            self.stream.write(line)
-        except TypeError:
-            self.stream.write(line.encode(self.encoding))
+        _write_all(self.stream, line, fallback=lambda: line.encode(self.encoding))
 
     def close(self):
         return None

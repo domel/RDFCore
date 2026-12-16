@@ -7,7 +7,7 @@ Output ordering and namespace prefixes are not RDF canonicalization.
 from io import TextIOBase
 from xml.sax.saxutils import escape, quoteattr
 
-from ...serializer import Serializer
+from ...serializer import Serializer, _write_all
 from ...term import BNode, Literal, TripleTerm, URIRef
 from ..parsers.rdfxml import RDF, XML, ITS, is_ncname, CORE, OLD
 
@@ -67,14 +67,14 @@ class XMLSerializer(Serializer):
         if stream is None:
             return value.encode(codec, errors) if encoding is not None else value
         if self.rdf_version == '1.1':
-            stream.write(value.encode(codec, errors))
+            _write_all(stream, value.encode(codec, errors))
             return None
         # Never probe a sink by attempting a write: TypeError may be raised
         # after it has already accepted bytes. Select the protocol up front.
         payload = value.encode(codec)
         if text_output is None:
             text_output = isinstance(stream, TextIOBase)
-        stream.write(value if text_output else payload)
+        _write_all(stream, value if text_output else payload)
         # RDFLib's XMLSerializer.serialize returns None for supplied streams.
         return None
 

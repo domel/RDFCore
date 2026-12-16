@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import warnings
 
-from ...serializer import Serializer
+from ...serializer import Serializer, _write_all
 from ...term import BNode, Literal, URIRef
 
 
@@ -25,12 +25,9 @@ class NTSerializer(Serializer):
         if stream is None:
             return value.encode("utf-8") if encoding else value
         if encoding:
-            stream.write(value.encode("utf-8"))
+            _write_all(stream, value.encode("utf-8"))
         else:
-            try:
-                stream.write(value)
-            except TypeError:
-                stream.write(value.encode("utf-8"))
+            _write_all(stream, value, fallback=lambda: value.encode("utf-8"))
         return stream
 
 

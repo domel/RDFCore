@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from ...dataset import DATASET_DEFAULT_GRAPH_ID
-from ...serializer import Serializer
+from ...serializer import Serializer, _write_all
 from ...term import URIRef
 from ..serializers.turtle import _term, _safe_iris
 
@@ -60,8 +60,6 @@ class TriGSerializer(Serializer):
         if stream is None:
             return value.encode("utf-8") if encoding else value
         payload = value.encode("utf-8") if encoding else value
-        try:
-            stream.write(payload)
-        except TypeError:
-            stream.write(value if isinstance(payload, bytes) else value.encode("utf-8"))
+        _write_all(stream, payload,
+                   fallback=lambda: value if isinstance(payload, bytes) else value.encode("utf-8"))
         return stream

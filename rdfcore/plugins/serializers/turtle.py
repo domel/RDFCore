@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from urllib.parse import urljoin
 
-from ...serializer import Serializer
+from ...serializer import Serializer, _write_all
 from ...term import BNode, Literal, URIRef
 
 
@@ -44,10 +44,8 @@ class TurtleSerializer(Serializer):
         if stream is None:
             return value.encode("utf-8") if encoding else value
         payload = value.encode("utf-8") if encoding else value
-        try:
-            stream.write(payload)
-        except TypeError:
-            stream.write(value if isinstance(payload, bytes) else value.encode("utf-8"))
+        _write_all(stream, payload,
+                   fallback=lambda: value if isinstance(payload, bytes) else value.encode("utf-8"))
         return stream
 
 

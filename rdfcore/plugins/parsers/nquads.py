@@ -16,6 +16,7 @@ class NQuadsParser(Parser):
         stream = source.getCharacterStream() or source.getByteStream()
         if stream is None:
             raise ParserError("N-Quads source has no readable stream")
+        self._strict = kwargs.get('strict', False)
         bnode_map = _PreservedBNodes() if kwargs.get('preserve_bnode_ids', False) else {}
         lines = _rdf12_lines(stream) if self.allow_rdf12 else stream
         for line_number, raw_line in enumerate(lines, 1):
@@ -38,7 +39,8 @@ class NQuadsParser(Parser):
         position = _spaces(text, position)
         predicate, position = _term(text, position, line_number, "predicate", bnode_map, allow_rdf12=self.allow_rdf12)
         position = _spaces(text, position)
-        obj, position = _term(text, position, line_number, "object", bnode_map, allow_rdf12=self.allow_rdf12)
+        obj, position = _term(text, position, line_number, "object", bnode_map,
+                              allow_rdf12=self.allow_rdf12, strict=self._strict)
         position = _spaces(text, position)
         if position < len(text) and text[position] == ".":
             graph = None

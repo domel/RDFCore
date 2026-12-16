@@ -35,6 +35,7 @@ class NTParser(Parser):
             stream = source.getByteStream()
         if stream is None:
             raise ParserError("N-Triples source has no readable stream")
+        self._strict = kwargs.get('strict', False)
         bnode_map = _PreservedBNodes() if kwargs.get('preserve_bnode_ids', False) else {}
         lines = _rdf12_lines(stream) if self.rdf_version == '1.2' else stream
         for line_number, raw_line in enumerate(lines, 1):
@@ -61,7 +62,8 @@ class NTParser(Parser):
         position = _spaces(text, position)
         predicate, position = _term(text, position, line_number, "predicate", bnode_map)
         position = _spaces(text, position)
-        obj, position = _term(text, position, line_number, "object", bnode_map)
+        obj, position = _term(text, position, line_number, "object", bnode_map,
+                              strict=self._strict)
         position = _spaces(text, position)
         if position >= len(text) or text[position] != ".":
             raise ParserError(f"line {line_number}: expected final '.'")
@@ -204,7 +206,7 @@ def _required_spaces(text, position, line_number):
     return end
 
 
-def _term(text, position, line_number, role, bnode_map, allow_rdf12=False):
+def _term(text, position, line_number, role, bnode_map, allow_rdf12=False, *, strict=False):
     position = _spaces(text, position)
     if position >= len(text):
         raise ParserError(f"line {line_number}: missing {role}")
@@ -242,7 +244,7 @@ def _term(text, position, line_number, role, bnode_map, allow_rdf12=False):
         return bnode_map.setdefault(label, BNode()), match.end()
     if text[position] == '"':
         lexical, end = _literal(text, position, line_number,
-                                preserve_invalid_unicode=not allow_rdf12)
+                                preserve_invalid_unicode=not (allow_rdf12 or strict))
         if allow_rdf12:
             end = _spaces(text, end)
         lang = None

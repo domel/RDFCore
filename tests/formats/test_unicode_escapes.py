@@ -16,3 +16,11 @@ def test_malformed_unicode_escape_is_never_decoded_as_a_hex_number(legacy, moder
         assert [str(obj) for _, _, obj, _ in parsed.quads()] == [escape]
     with pytest.raises(ParserError, match="invalid Unicode escape"):
         rdfcore.Dataset().parse(data=data, format=modern)
+
+
+@pytest.mark.parametrize("format", ["nt", "nquads"])
+@pytest.mark.parametrize("escape", [r"\uWXYZ", r"\U0000WXYZ"])
+def test_strict_rdf11_rejects_malformed_unicode_escapes(format, escape):
+    data = f'<urn:s> <urn:p> "{escape}" .'
+    with pytest.raises(ParserError, match="invalid Unicode escape"):
+        rdfcore.Dataset().parse(data=data, format=format, strict=True)
